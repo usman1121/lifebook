@@ -1,0 +1,2989 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CareBridge Health Access</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700;800;900&display=swap");
+
+      :root {
+        color-scheme: light;
+        --ink: #102033;
+        --muted: #647184;
+        --line: #dce4e8;
+        --surface: #ffffff;
+        --surface-2: #f4f8f7;
+        --blue: #2563eb;
+        --green: #0f9f7a;
+        --red: #d33f49;
+        --amber: #bd7b11;
+        --teal-deep: #073b3a;
+        --shadow: 0 18px 45px rgba(20, 39, 56, 0.12);
+        font-family: "Lexend Deca", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background: #eef5f4;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-rows: auto 1fr;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 16px clamp(16px, 4vw, 54px);
+        background: rgba(246, 250, 249, 0.88);
+        border-bottom: 1px solid rgba(16, 32, 51, 0.08);
+        backdrop-filter: blur(18px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 184px;
+        font-weight: 800;
+        letter-spacing: 0;
+      }
+
+      .mark {
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        color: white;
+        background: linear-gradient(135deg, #0f9f7a, #2563eb);
+        box-shadow: 0 10px 22px rgba(15, 159, 122, 0.26);
+      }
+
+      .mark::before,
+      .mark::after {
+        content: "";
+        position: absolute;
+      }
+
+      .mark {
+        position: relative;
+      }
+
+      .mark::before {
+        width: 17px;
+        height: 5px;
+        border-radius: 9px;
+        background: #fff;
+      }
+
+      .mark::after {
+        width: 5px;
+        height: 17px;
+        border-radius: 9px;
+        background: #fff;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: white;
+      }
+
+      .nav button {
+        min-height: 36px;
+        border: 0;
+        border-radius: 7px;
+        padding: 0 13px;
+        color: var(--muted);
+        background: transparent;
+        white-space: nowrap;
+      }
+
+      .nav button[aria-pressed="true"] {
+        color: #fff;
+        background: var(--ink);
+      }
+
+      .status-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 36px;
+        padding: 0 12px;
+        border: 1px solid rgba(15, 159, 122, 0.24);
+        border-radius: 999px;
+        color: #0b7159;
+        background: #e7f7f2;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .status-pill::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 0 5px rgba(15, 159, 122, 0.14);
+      }
+
+      main {
+        display: grid;
+        gap: 18px;
+        padding: clamp(18px, 4vw, 54px);
+      }
+
+      .hero {
+        position: relative;
+        min-height: 320px;
+        display: grid;
+        grid-template-columns: minmax(0, 0.92fr) minmax(320px, 1.08fr);
+        overflow: hidden;
+        border-radius: 8px;
+        background: var(--teal-deep);
+        color: #fff;
+        box-shadow: var(--shadow);
+      }
+
+      .hero-copy {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 28px;
+        padding: clamp(24px, 4vw, 46px);
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: #b7eee1;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 780px;
+        margin: 0;
+        font-size: clamp(2.4rem, 6vw, 5.55rem);
+        line-height: 0.94;
+        letter-spacing: 0;
+      }
+
+      .hero-copy p {
+        max-width: 650px;
+        margin: 18px 0 0;
+        color: #d8f7ee;
+        font-size: clamp(1rem, 1.7vw, 1.24rem);
+        line-height: 1.55;
+      }
+
+      .hero-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        max-width: 680px;
+      }
+
+      .metric {
+        min-height: 86px;
+        padding: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .metric strong {
+        display: block;
+        font-size: clamp(1.35rem, 2vw, 1.9rem);
+        line-height: 1.1;
+      }
+
+      .metric span {
+        display: block;
+        margin-top: 6px;
+        color: #c7eee5;
+        font-size: 0.9rem;
+        line-height: 1.3;
+      }
+
+      .hero-visual {
+        position: relative;
+        min-height: 360px;
+      }
+
+      #networkCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .screen-stack {
+        position: absolute;
+        inset: 34px 34px 34px auto;
+        width: min(520px, calc(100% - 68px));
+        display: grid;
+        align-content: center;
+        pointer-events: none;
+      }
+
+      .phone {
+        width: 72%;
+        min-width: 278px;
+        justify-self: end;
+        padding: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 26px;
+        background: rgba(255, 255, 255, 0.16);
+        box-shadow: 0 24px 65px rgba(0, 0, 0, 0.25);
+        backdrop-filter: blur(10px);
+      }
+
+      .phone-inner {
+        min-height: 430px;
+        overflow: hidden;
+        border-radius: 19px;
+        background: #f7fbfa;
+        color: var(--ink);
+      }
+
+      .app-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        color: #fff;
+        background: #102033;
+      }
+
+      .doctor-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background:
+          radial-gradient(circle at 50% 30%, #ffd9c8 0 21%, transparent 22%),
+          linear-gradient(#2563eb 0 0) 50% 76% / 54% 36% no-repeat,
+          #dce4e8;
+      }
+
+      .app-body {
+        display: grid;
+        gap: 13px;
+        padding: 16px;
+      }
+
+      .mini-chart {
+        height: 120px;
+        display: flex;
+        align-items: end;
+        gap: 8px;
+        padding: 14px;
+        border: 1px solid #dce4e8;
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .mini-chart span {
+        flex: 1;
+        min-height: 22px;
+        border-radius: 5px 5px 0 0;
+        background: #0f9f7a;
+      }
+
+      .mini-chart span:nth-child(2) {
+        height: 72%;
+        background: #2563eb;
+      }
+
+      .mini-chart span:nth-child(3) {
+        height: 46%;
+        background: #f2b84b;
+      }
+
+      .mini-chart span:nth-child(4) {
+        height: 86%;
+        background: #d33f49;
+      }
+
+      .mini-card {
+        display: grid;
+        gap: 8px;
+        padding: 14px;
+        border: 1px solid #dce4e8;
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .mini-card b {
+        font-size: 0.95rem;
+      }
+
+      .mini-card span {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .workbench {
+        display: grid;
+        grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: 0 13px 30px rgba(20, 39, 56, 0.08);
+      }
+
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-title {
+        margin: 0;
+        font-size: 1.05rem;
+        line-height: 1.2;
+      }
+
+      .panel-note {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.4;
+      }
+
+      .intake-form {
+        display: grid;
+        gap: 14px;
+        padding: 18px;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+      }
+
+      label {
+        color: #334155;
+        font-size: 0.86rem;
+        font-weight: 750;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid #cfd9de;
+        border-radius: 7px;
+        padding: 10px 12px;
+        color: var(--ink);
+        background: #fff;
+        outline: none;
+      }
+
+      textarea {
+        min-height: 92px;
+        resize: vertical;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+      }
+
+      .field-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .check-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .check {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 9px 10px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #fbfdfd;
+        color: #334155;
+        font-size: 0.88rem;
+      }
+
+      .check input {
+        width: 17px;
+        min-height: 17px;
+        accent-color: var(--green);
+      }
+
+      .primary-action {
+        min-height: 48px;
+        border: 0;
+        border-radius: 7px;
+        color: #fff;
+        background: var(--green);
+        font-weight: 850;
+        box-shadow: 0 13px 28px rgba(15, 159, 122, 0.24);
+      }
+
+      .primary-action:active {
+        transform: translateY(1px);
+      }
+
+      .dashboard {
+        display: grid;
+        gap: 18px;
+      }
+
+      .triage-grid {
+        display: grid;
+        grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.2fr);
+        gap: 18px;
+      }
+
+      .score-panel {
+        min-height: 292px;
+        display: grid;
+        align-content: space-between;
+        padding: 22px;
+        border-radius: 8px;
+        color: #fff;
+        background: #102033;
+      }
+
+      .score-label {
+        color: #c1d4dc;
+        font-weight: 750;
+      }
+
+      .score-number {
+        margin: 14px 0 4px;
+        font-size: clamp(4rem, 9vw, 7rem);
+        font-weight: 900;
+        line-height: 0.95;
+      }
+
+      .score-band {
+        width: fit-content;
+        padding: 8px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        font-size: 0.88rem;
+        font-weight: 850;
+      }
+
+      .score-copy {
+        margin: 18px 0 0;
+        color: #d7e8ee;
+        line-height: 1.5;
+      }
+
+      .doctor-card {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 15px;
+        padding: 18px;
+        cursor: pointer;
+      }
+
+      .doctor-card:focus-visible {
+        outline: 4px solid rgba(37, 99, 235, 0.24);
+        outline-offset: 3px;
+      }
+
+      .doctor-photo {
+        width: 86px;
+        height: 86px;
+        border-radius: 22px;
+        background:
+          radial-gradient(circle at 50% 31%, #f1c6aa 0 22%, transparent 23%),
+          linear-gradient(#2563eb 0 0) 50% 79% / 72% 35% no-repeat,
+          linear-gradient(135deg, #dce4e8, #f8fbfb);
+      }
+
+      .doctor-card h2 {
+        margin: 0;
+        font-size: 1.36rem;
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+      }
+
+      .tag {
+        padding: 7px 9px;
+        border-radius: 999px;
+        color: #36505f;
+        background: #edf4f3;
+        font-size: 0.82rem;
+        font-weight: 760;
+      }
+
+      .schedule {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .slot {
+        min-height: 74px;
+        display: grid;
+        align-content: center;
+        gap: 5px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfdfd;
+      }
+
+      .slot strong {
+        font-size: 0.92rem;
+      }
+
+      .slot span {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .feed-panel {
+        padding: 18px;
+      }
+
+      .feed-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 15px;
+      }
+
+      .feed-head h2 {
+        margin: 0;
+        font-size: 1.18rem;
+      }
+
+      .feed-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .feed-card {
+        min-height: 188px;
+        display: grid;
+        align-content: space-between;
+        gap: 16px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfdfd;
+      }
+
+      .feed-label {
+        width: fit-content;
+        padding: 6px 8px;
+        border-radius: 999px;
+        color: #0b7159;
+        background: #e7f7f2;
+        font-size: 0.76rem;
+        font-weight: 850;
+      }
+
+      .feed-card h3 {
+        margin: 10px 0 7px;
+        font-size: 1.02rem;
+        line-height: 1.22;
+      }
+
+      .feed-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .feed-source {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #36505f;
+        font-size: 0.82rem;
+        font-weight: 800;
+      }
+
+      .feed-source::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      .command-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .command-card {
+        min-height: 124px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 10px 22px rgba(20, 39, 56, 0.06);
+      }
+
+      .command-card span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 800;
+      }
+
+      .command-card strong {
+        display: block;
+        margin-top: 9px;
+        font-size: clamp(1.35rem, 2.5vw, 2rem);
+        line-height: 1.1;
+      }
+
+      .command-card p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 0.86rem;
+        line-height: 1.35;
+      }
+
+      .command-card.urgent {
+        color: #fff;
+        background: #8f1f28;
+      }
+
+      .command-card.urgent span,
+      .command-card.urgent p {
+        color: #ffe0e3;
+      }
+
+      .feed-actions,
+      .card-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .mini-action {
+        min-height: 36px;
+        border: 1px solid #c6d4d9;
+        border-radius: 7px;
+        padding: 0 10px;
+        color: #163040;
+        background: #fff;
+        font-size: 0.82rem;
+        font-weight: 850;
+      }
+
+      .mini-action.primary {
+        border-color: transparent;
+        color: #fff;
+        background: var(--blue);
+      }
+
+      .mini-action.danger {
+        border-color: transparent;
+        color: #fff;
+        background: var(--red);
+      }
+
+      .mini-action:disabled {
+        cursor: default;
+        color: #0b7159;
+        border-color: rgba(15, 159, 122, 0.22);
+        background: #e7f7f2;
+      }
+
+      .doctor-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .page-panel {
+        padding: clamp(20px, 3vw, 32px);
+      }
+
+      .page-kicker {
+        margin: 0 0 10px;
+        color: #0b7159;
+        font-size: 0.78rem;
+        font-weight: 900;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .page-title {
+        max-width: 960px;
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 4.2rem);
+        line-height: 1;
+      }
+
+      .page-lead {
+        max-width: 900px;
+        margin: 16px 0 0;
+        color: var(--muted);
+        font-size: 1.05rem;
+        line-height: 1.6;
+      }
+
+      .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .detail-card {
+        min-height: 170px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfdfd;
+      }
+
+      .detail-card h3 {
+        margin: 0 0 10px;
+        font-size: 1rem;
+      }
+
+      .detail-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .doctor-profile-layout {
+        display: grid;
+        grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1.28fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .doctor-profile-main {
+        padding: 22px;
+      }
+
+      .doctor-profile-top {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .doctor-profile-top h2 {
+        margin: 0;
+        font-size: clamp(1.65rem, 3vw, 2.6rem);
+      }
+
+      .doctor-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .doctor-stat {
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfdfd;
+      }
+
+      .doctor-stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 800;
+      }
+
+      .doctor-stat strong {
+        display: block;
+        margin-top: 7px;
+        font-size: 1.2rem;
+      }
+
+      .back-row {
+        margin-bottom: 14px;
+      }
+
+      .profile-chat-grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 0.86fr) minmax(320px, 1.14fr);
+        gap: 18px;
+      }
+
+      .profile-card,
+      .chat-card {
+        padding: 18px;
+      }
+
+      .profile-top {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+
+      .patient-avatar {
+        width: 58px;
+        height: 58px;
+        flex: 0 0 auto;
+        border-radius: 18px;
+        background:
+          radial-gradient(circle at 50% 30%, #f1c6aa 0 23%, transparent 24%),
+          linear-gradient(#0f9f7a 0 0) 50% 80% / 68% 34% no-repeat,
+          #dce4e8;
+      }
+
+      .profile-top h2 {
+        margin: 0;
+        font-size: 1.22rem;
+      }
+
+      .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .profile-item {
+        min-height: 78px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfdfd;
+      }
+
+      .profile-item span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 750;
+      }
+
+      .profile-item strong {
+        display: block;
+        margin-top: 7px;
+        line-height: 1.25;
+      }
+
+      .profile-alert {
+        margin-top: 12px;
+        padding: 12px;
+        border: 1px solid rgba(211, 63, 73, 0.24);
+        border-radius: 8px;
+        color: #8f1f28;
+        background: #fff4f4;
+        font-weight: 750;
+        line-height: 1.4;
+      }
+
+      .chat-card {
+        display: grid;
+        grid-template-rows: auto minmax(220px, 1fr) auto;
+        min-height: 420px;
+      }
+
+      .doctor-side-chat {
+        min-height: 520px;
+      }
+
+      .chat-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .chat-head h2 {
+        margin: 0;
+        font-size: 1.12rem;
+      }
+
+      .chat-status {
+        width: fit-content;
+        align-self: start;
+        padding: 7px 9px;
+        border-radius: 999px;
+        color: #0b7159;
+        background: #e7f7f2;
+        font-size: 0.78rem;
+        font-weight: 850;
+        white-space: nowrap;
+      }
+
+      .messages {
+        display: grid;
+        align-content: start;
+        gap: 10px;
+        padding: 16px 0;
+        overflow: auto;
+      }
+
+      .message {
+        max-width: min(86%, 520px);
+        padding: 11px 12px;
+        border-radius: 8px;
+        line-height: 1.42;
+      }
+
+      .message small {
+        display: block;
+        margin-top: 5px;
+        opacity: 0.74;
+        font-weight: 750;
+      }
+
+      .message.doctor {
+        justify-self: start;
+        color: #123;
+        background: #eef5f4;
+      }
+
+      .message.patient {
+        justify-self: end;
+        color: #fff;
+        background: #2563eb;
+      }
+
+      .doctor-side-chat .message.doctor {
+        justify-self: end;
+        color: #fff;
+        background: #2563eb;
+      }
+
+      .doctor-side-chat .message.patient {
+        justify-self: start;
+        color: #123;
+        background: #eef5f4;
+      }
+
+      .chat-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+      }
+
+      .chat-form input {
+        min-height: 46px;
+      }
+
+      .main-chat-form {
+        grid-template-columns: 150px minmax(0, 1fr) auto;
+      }
+
+      .plan-grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 0.92fr) minmax(320px, 1.08fr);
+        gap: 18px;
+      }
+
+      .plan-card,
+      .checkin-card {
+        padding: 18px;
+      }
+
+      .progress-track {
+        height: 10px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e6eef0;
+      }
+
+      .progress-bar {
+        width: 25%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #0f9f7a, #2563eb);
+        transition: width 0.2s ease;
+      }
+
+      .plan-list {
+        display: grid;
+        gap: 10px;
+        margin: 15px 0 0;
+      }
+
+      .plan-task {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfdfd;
+      }
+
+      .plan-task input {
+        width: 18px;
+        min-height: 18px;
+        margin-top: 2px;
+        accent-color: var(--green);
+      }
+
+      .plan-task strong {
+        display: block;
+      }
+
+      .plan-task span {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        line-height: 1.38;
+      }
+
+      .checkin-form {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .timeline {
+        display: grid;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .timeline-item {
+        padding: 12px;
+        border-left: 4px solid var(--green);
+        border-radius: 8px;
+        background: #fbfdfd;
+      }
+
+      .timeline-item strong {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .timeline-item span {
+        display: block;
+        margin-top: 5px;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+
+      .flow-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .flow-step {
+        min-height: 156px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+
+      .step-num {
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        color: #fff;
+        background: var(--blue);
+        font-weight: 900;
+      }
+
+      .flow-step h3 {
+        margin: 16px 0 8px;
+        font-size: 0.98rem;
+      }
+
+      .flow-step p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.45;
+      }
+
+      .mode-view {
+        display: none;
+      }
+
+      .mode-view.active {
+        display: grid;
+        gap: 18px;
+      }
+
+      .role-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .role-card {
+        min-height: 250px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+
+      .role-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .role-card h3 {
+        margin: 0 0 8px;
+        font-size: 1.05rem;
+      }
+
+      .badge {
+        padding: 6px 8px;
+        border-radius: 999px;
+        color: #0b7159;
+        background: #e7f7f2;
+        font-size: 0.76rem;
+        font-weight: 850;
+        white-space: nowrap;
+      }
+
+      .role-card p,
+      .queue-item p {
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .queue {
+        display: grid;
+        gap: 10px;
+        margin-top: 15px;
+      }
+
+      .queue-item {
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfdfd;
+      }
+
+      .queue-item strong {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .risk-high {
+        color: var(--red);
+      }
+
+      .risk-mid {
+        color: var(--amber);
+      }
+
+      .map-panel {
+        min-height: 310px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background:
+          linear-gradient(90deg, rgba(16, 32, 51, 0.05) 1px, transparent 1px),
+          linear-gradient(rgba(16, 32, 51, 0.05) 1px, transparent 1px),
+          #f8fbfa;
+        background-size: 42px 42px;
+      }
+
+      .map-road {
+        position: absolute;
+        inset: 70px 34px auto 28px;
+        height: 120px;
+        border-bottom: 7px solid rgba(37, 99, 235, 0.28);
+        border-left: 7px solid rgba(37, 99, 235, 0.28);
+        border-radius: 0 0 0 60px;
+      }
+
+      .map-dot {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border: 4px solid #fff;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 8px 20px rgba(16, 32, 51, 0.18);
+      }
+
+      .map-dot:nth-child(2) {
+        top: 64px;
+        left: 70px;
+      }
+
+      .map-dot:nth-child(3) {
+        top: 156px;
+        left: 38%;
+        background: var(--amber);
+      }
+
+      .map-dot:nth-child(4) {
+        top: 74px;
+        right: 90px;
+        background: var(--red);
+      }
+
+      .map-label {
+        position: absolute;
+        right: 18px;
+        bottom: 18px;
+        max-width: 250px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.9);
+      }
+
+      .map-label strong {
+        display: block;
+      }
+
+      .map-label span {
+        display: block;
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 0.86rem;
+        line-height: 1.4;
+      }
+
+      .footer-strip {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .footer-strip strong {
+        display: block;
+        font-size: 1.05rem;
+      }
+
+      .footer-strip span {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+      }
+
+      .secondary-action {
+        min-height: 44px;
+        border: 1px solid #b8c7cd;
+        border-radius: 7px;
+        padding: 0 14px;
+        color: var(--ink);
+        background: #fff;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 1040px) {
+        .hero,
+        .workbench,
+        .triage-grid,
+        .profile-chat-grid,
+        .plan-grid,
+        .doctor-profile-layout,
+        .command-grid,
+        .feed-grid,
+        .detail-grid,
+        .role-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-visual {
+          min-height: 440px;
+        }
+
+        .flow-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 720px) {
+        .topbar {
+          position: static;
+          align-items: stretch;
+          flex-direction: column;
+          gap: 12px;
+          padding: 14px 16px;
+        }
+
+        .nav {
+          overflow-x: auto;
+        }
+
+        .status-pill {
+          width: fit-content;
+        }
+
+        main {
+          padding: 14px;
+        }
+
+        .hero {
+          min-height: unset;
+        }
+
+        .hero-copy {
+          padding: 22px;
+          gap: 18px;
+        }
+
+        .eyebrow {
+          font-size: 0.72rem;
+        }
+
+        h1 {
+          font-size: clamp(2.25rem, 10vw, 2.7rem);
+          line-height: 0.98;
+        }
+
+        .field-row,
+        .check-grid,
+        .schedule,
+        .doctor-stat-grid,
+        .profile-grid,
+        .checkin-form,
+        .flow-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .chat-card {
+          min-height: 390px;
+        }
+
+        .chat-form {
+          grid-template-columns: 1fr;
+        }
+
+        .main-chat-form {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-metrics {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 7px;
+        }
+
+        .metric {
+          min-height: 74px;
+          padding: 12px 10px;
+        }
+
+        .metric strong {
+          font-size: 1.25rem;
+        }
+
+        .metric span {
+          font-size: 0.76rem;
+        }
+
+        .hero-visual {
+          min-height: 270px;
+        }
+
+        .screen-stack {
+          inset: 18px 22px 22px;
+          width: calc(100% - 44px);
+        }
+
+        .phone {
+          width: 100%;
+          min-width: 0;
+        }
+
+        .phone-inner {
+          min-height: 255px;
+        }
+
+        .app-body {
+          gap: 9px;
+          padding: 12px;
+        }
+
+        .mini-chart {
+          height: 88px;
+        }
+
+        .mini-card {
+          padding: 11px;
+        }
+
+        .mini-card span {
+          display: none;
+        }
+
+        .doctor-card {
+          grid-template-columns: 1fr;
+        }
+
+        .footer-strip {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .secondary-action {
+          width: 100%;
+        }
+
+        .feed-head {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="mark" aria-hidden="true"></span>
+          <span>CareBridge</span>
+        </div>
+        <nav class="nav" aria-label="Platform views">
+          <button type="button" class="mode-btn" data-mode="patient" aria-pressed="true">Patient</button>
+          <button type="button" class="mode-btn" data-mode="doctor" aria-pressed="false">Doctor</button>
+          <button type="button" class="mode-btn" data-mode="chat" aria-pressed="false">Chat</button>
+          <button type="button" class="mode-btn" data-mode="outreach" aria-pressed="false">Outreach</button>
+          <button type="button" class="mode-btn" data-mode="about" aria-pressed="false">About</button>
+        </nav>
+        <div class="status-pill">72 doctors online</div>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <div>
+              <p class="eyebrow">Hackathon health access platform</p>
+              <h1 id="page-title">Enroll patients with the right doctor before small symptoms become emergencies.</h1>
+              <p>
+                A connected intake, profile, daily doctor chat, and care-enrollment experience for patients, doctors,
+                and rural health coordinators.
+              </p>
+            </div>
+            <div class="hero-metrics" aria-label="Platform metrics">
+              <div class="metric">
+                <strong>4 min</strong>
+                <span>average patient intake</span>
+              </div>
+              <div class="metric">
+                <strong>Daily</strong>
+                <span>doctor check-ins</span>
+              </div>
+              <div class="metric">
+                <strong>3-way</strong>
+                <span>patient, doctor, outreach</span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <canvas id="networkCanvas"></canvas>
+            <div class="screen-stack">
+              <div class="phone">
+                <div class="phone-inner">
+                  <div class="app-head">
+                    <div>
+                      <strong>Live Match</strong>
+                      <div style="color:#bdd3dc;font-size:.8rem;margin-top:3px">General medicine</div>
+                    </div>
+                    <div class="doctor-avatar"></div>
+                  </div>
+                  <div class="app-body">
+                    <div class="mini-chart">
+                      <span style="height:54%"></span>
+                      <span></span>
+                      <span></span>
+                      <span></span>
+                    </div>
+                    <div class="mini-card">
+                      <b>Patient enrolled with Dr. Hana Bekele</b>
+                      <span>Follow-up, prescription guidance, and referral notes are now visible to the care team.</span>
+                    </div>
+                    <div class="mini-card">
+                      <b>Outreach sync ready</b>
+                      <span>Rural coordinator can assign transport, reminder calls, and offline follow-up.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mode-view active" id="patient-view">
+          <section class="panel feed-panel" aria-labelledby="feed-title">
+            <div class="feed-head">
+              <div>
+                <h2 id="feed-title">Recommended Health Feed</h2>
+                <p class="panel-note">Personalized from the doctor, profile, symptoms, and care priority.</p>
+              </div>
+              <span class="badge" id="feedDoctor">Curated by Dr. Hana</span>
+            </div>
+            <div class="feed-grid" aria-label="Doctor recommendations">
+              <article class="feed-card">
+                <div>
+                  <span class="feed-label" id="feedLabelOne">Today</span>
+                  <h3 id="feedTitleOne">Track fever every 6 hours</h3>
+                  <p id="feedCopyOne">Record temperature, drink fluids, and message the doctor if it rises above 39 C.</p>
+                </div>
+                <div>
+                  <div class="feed-source" id="feedSourceOne">Dr. Hana recommendation</div>
+                  <div class="feed-actions">
+                    <button class="mini-action save-feed" type="button" data-feed-index="0">Save</button>
+                    <button class="mini-action primary ask-feed" type="button" data-feed-index="0">Ask Doctor</button>
+                  </div>
+                </div>
+              </article>
+              <article class="feed-card">
+                <div>
+                  <span class="feed-label" id="feedLabelTwo">Awareness</span>
+                  <h3 id="feedTitleTwo">Watch for dehydration signs</h3>
+                  <p id="feedCopyTwo">Dry mouth, dizziness, or very little urine should be reported in the daily chat.</p>
+                </div>
+                <div>
+                  <div class="feed-source" id="feedSourceTwo">Based on profile</div>
+                  <div class="feed-actions">
+                    <button class="mini-action save-feed" type="button" data-feed-index="1">Save</button>
+                    <button class="mini-action primary ask-feed" type="button" data-feed-index="1">Ask Doctor</button>
+                  </div>
+                </div>
+              </article>
+              <article class="feed-card">
+                <div>
+                  <span class="feed-label" id="feedLabelThree">Follow-up</span>
+                  <h3 id="feedTitleThree">Prepare for today's call</h3>
+                  <p id="feedCopyThree">Keep your medicine, temperature notes, and emergency contact nearby.</p>
+                </div>
+                <div>
+                  <div class="feed-source" id="feedSourceThree">Care plan</div>
+                  <div class="feed-actions">
+                    <button class="mini-action save-feed" type="button" data-feed-index="2">Save</button>
+                    <button class="mini-action primary ask-feed" type="button" data-feed-index="2">Ask Doctor</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="command-grid" aria-label="Patient home command center">
+            <article class="command-card">
+              <span>Appointment</span>
+              <strong id="appointmentStatus">Not booked</strong>
+              <p id="appointmentHint">Use the matched doctor card to book the best slot.</p>
+            </article>
+            <article class="command-card">
+              <span>Saved Advice</span>
+              <strong id="savedCount">0</strong>
+              <p>Saved recommendations stay on the profile for the doctor to review.</p>
+            </article>
+            <article class="command-card">
+              <span>Care Plan</span>
+              <strong id="planProgressText">25%</strong>
+              <p>Tasks update as the patient completes follow-up steps.</p>
+            </article>
+            <article class="command-card urgent">
+              <span>Emergency</span>
+              <strong>Escalate</strong>
+              <p>Trigger doctor and outreach routing for danger signs.</p>
+              <div class="card-actions">
+                <button class="mini-action danger" type="button" id="emergencyButton">Escalate Now</button>
+              </div>
+            </article>
+          </section>
+
+          <div class="workbench">
+            <aside class="panel" aria-labelledby="intake-title">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title" id="intake-title">Patient Intake</h2>
+                  <p class="panel-note">Collected before a doctor is assigned.</p>
+                </div>
+              </div>
+              <form class="intake-form" id="intakeForm">
+                <div class="field-row">
+                  <div class="field">
+                    <label for="age">Age</label>
+                    <input id="age" name="age" type="number" min="1" max="120" value="34" />
+                  </div>
+                  <div class="field">
+                    <label for="location">Location</label>
+                    <select id="location" name="location">
+                      <option value="urban">City / town</option>
+                      <option value="rural" selected>Rural area</option>
+                      <option value="remote">Remote village</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="mainConcern">Main concern</label>
+                  <select id="mainConcern" name="mainConcern">
+                    <option value="fever">Fever or infection symptoms</option>
+                    <option value="breathing">Breathing difficulty</option>
+                    <option value="maternal">Maternal health</option>
+                    <option value="chronic">Diabetes or blood pressure</option>
+                    <option value="mental">Stress or mental health</option>
+                  </select>
+                </div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label for="duration">Symptom duration</label>
+                    <select id="duration" name="duration">
+                      <option value="1">Less than 24 hours</option>
+                      <option value="3" selected>2 to 3 days</option>
+                      <option value="7">One week</option>
+                      <option value="14">Two weeks or more</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="temperature">Temperature</label>
+                    <input id="temperature" name="temperature" type="number" min="34" max="43" step="0.1" value="38.2" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Risk signs</label>
+                  <div class="check-grid">
+                    <label class="check"><input type="checkbox" name="risk" value="pregnant" /> Pregnant</label>
+                    <label class="check"><input type="checkbox" name="risk" value="chest" /> Chest pain</label>
+                    <label class="check"><input type="checkbox" name="risk" value="fainting" /> Fainting</label>
+                    <label class="check"><input type="checkbox" name="risk" value="child" /> Child under 5</label>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="notes">Notes for doctor</label>
+                  <textarea id="notes" name="notes">Fever, headache, and tiredness. No nearby clinic open today.</textarea>
+                </div>
+
+                <div class="field">
+                  <label for="historyInput">Medical history</label>
+                  <textarea id="historyInput" name="history">Penicillin allergy, past malaria treatment</textarea>
+                </div>
+
+                <div class="field">
+                  <label for="medicineInput">Current medicine</label>
+                  <input id="medicineInput" name="medicine" type="text" value="Paracetamol when fever rises" />
+                </div>
+
+                <div class="field">
+                  <label for="contactInput">Emergency contact</label>
+                  <input id="contactInput" name="contact" type="text" value="Brother: +251 911 204 118" />
+                </div>
+
+                <button class="primary-action" type="submit">Find Doctor Match</button>
+              </form>
+            </aside>
+
+            <div class="dashboard">
+              <div class="triage-grid">
+                <section class="score-panel" aria-live="polite">
+                  <div>
+                    <div class="score-label">Care priority score</div>
+                    <div class="score-number" id="scoreNumber">68</div>
+                    <div class="score-band" id="scoreBand">Priority appointment</div>
+                  </div>
+                  <p class="score-copy" id="scoreCopy">
+                    This patient should be connected to a general doctor today and monitored by the outreach team because
+                    travel access is limited.
+                  </p>
+                </section>
+
+                <section class="panel doctor-card" id="matchedDoctorCard" role="button" tabindex="0" aria-labelledby="doctor-title">
+                  <div class="doctor-photo" aria-hidden="true"></div>
+                  <div>
+                    <h2 id="doctor-title">Dr. Hana Bekele</h2>
+                    <p class="panel-note" id="doctorSpecialty">General medicine and infectious disease screening</p>
+                    <div class="tags">
+                      <span class="tag" id="doctorMatch">94% match</span>
+                      <span class="tag">Amharic / English</span>
+                      <span class="tag">Referral capable</span>
+                      <span class="tag" id="doctorMode">Video or phone</span>
+                    </div>
+                    <div class="schedule" aria-label="Available appointment times">
+                      <div class="slot"><strong>Today</strong><span>4:30 PM</span></div>
+                      <div class="slot"><strong>Today</strong><span>6:00 PM</span></div>
+                      <div class="slot"><strong>Tomorrow</strong><span>9:15 AM</span></div>
+                    </div>
+                    <div class="doctor-actions">
+                      <button class="mini-action" type="button" id="viewDoctorProfileButton">View Profile</button>
+                      <button class="primary-action" type="button" id="bookSlotButton">Book Best Slot</button>
+                      <button class="mini-action" type="button" id="shareProfileButton">Share Profile</button>
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <section class="profile-chat-grid" aria-label="Patient profile and daily doctor chat">
+                <article class="panel profile-card" aria-labelledby="profile-title">
+                  <div class="profile-top">
+                    <div class="patient-avatar" aria-hidden="true"></div>
+                    <div>
+                      <h2 id="profile-title">Aster Mohammed</h2>
+                      <p class="panel-note">Personal health profile shared with the assigned doctor.</p>
+                    </div>
+                  </div>
+                  <div class="profile-grid">
+                    <div class="profile-item">
+                      <span>Age</span>
+                      <strong id="profileAge">34 years</strong>
+                    </div>
+                    <div class="profile-item">
+                      <span>Access</span>
+                      <strong id="profileAccess">Rural area</strong>
+                    </div>
+                    <div class="profile-item">
+                      <span>Main concern</span>
+                      <strong id="profileConcern">Fever or infection symptoms</strong>
+                    </div>
+                    <div class="profile-item">
+                      <span>Medical history</span>
+                      <strong id="profileHistory">Penicillin allergy, past malaria treatment</strong>
+                    </div>
+                    <div class="profile-item">
+                      <span>Current medicine</span>
+                      <strong id="profileMedicine">Paracetamol when fever rises</strong>
+                    </div>
+                    <div class="profile-item">
+                      <span>Emergency contact</span>
+                      <strong id="profileContact">Brother: +251 911 204 118</strong>
+                    </div>
+                  </div>
+                  <div class="profile-alert" id="profileAlert">
+                    Doctor sees allergies, current medicine, risk signs, and location before starting chat.
+                  </div>
+                </article>
+
+                <article class="panel chat-card" aria-labelledby="chat-title">
+                  <div class="chat-head">
+                    <div>
+                      <h2 id="chat-title">Daily Doctor Chat</h2>
+                      <p class="panel-note">A lightweight daily check-in after enrollment.</p>
+                    </div>
+                    <span class="chat-status">Online now</span>
+                  </div>
+                  <div class="messages" id="chatMessages" aria-live="polite">
+                    <div class="message doctor">
+                      I reviewed your profile and symptoms. Please tell me if your fever is higher today.
+                      <small>Dr. Hana, 8:10 AM</small>
+                    </div>
+                    <div class="message patient">
+                      It is still around 38.2 and I feel tired.
+                      <small>You, 8:12 AM</small>
+                    </div>
+                    <div class="message doctor">
+                      Drink fluids, avoid taking extra medicine beyond the dose, and keep your phone nearby for today's appointment.
+                      <small>Dr. Hana, 8:15 AM</small>
+                    </div>
+                  </div>
+                  <form class="chat-form" id="chatForm">
+                    <input id="chatInput" type="text" value="My temperature is higher today" aria-label="Message doctor" />
+                    <button class="primary-action" type="submit">Send</button>
+                  </form>
+                </article>
+              </section>
+
+              <section class="plan-grid" aria-label="Doctor generated care plan and daily check-in">
+                <article class="panel plan-card" aria-labelledby="plan-title">
+                  <div class="feed-head">
+                    <div>
+                      <h2 id="plan-title">Doctor Generated Care Plan</h2>
+                      <p class="panel-note" id="careSummary">Priority plan for fever symptoms, rural access, and daily follow-up.</p>
+                    </div>
+                    <span class="badge" id="planBadge">1 of 4 done</span>
+                  </div>
+                  <div class="progress-track" aria-label="Care plan progress">
+                    <div class="progress-bar" id="planProgressBar"></div>
+                  </div>
+                  <div class="plan-list">
+                    <label class="plan-task">
+                      <input class="plan-check" type="checkbox" checked />
+                      <span><strong>Complete patient intake</strong><span>Profile, symptoms, medicine, and location are ready for doctor review.</span></span>
+                    </label>
+                    <label class="plan-task">
+                      <input class="plan-check" type="checkbox" />
+                      <span><strong>Book matched doctor</strong><span id="planDoctorTask">Choose a slot with Dr. Hana Bekele today.</span></span>
+                    </label>
+                    <label class="plan-task">
+                      <input class="plan-check" type="checkbox" />
+                      <span><strong>Send daily check-in</strong><span>Log temperature, mood, and symptoms for the doctor.</span></span>
+                    </label>
+                    <label class="plan-task">
+                      <input class="plan-check" type="checkbox" />
+                      <span><strong>Outreach follow-up</strong><span id="planOutreachTask">Coordinator confirms phone access and clinic route.</span></span>
+                    </label>
+                  </div>
+                </article>
+
+                <article class="panel checkin-card" aria-labelledby="checkin-title">
+                  <div class="feed-head">
+                    <div>
+                      <h2 id="checkin-title">Daily Health Check-in</h2>
+                      <p class="panel-note">Vitals and symptoms are added to the doctor's record.</p>
+                    </div>
+                    <span class="badge" id="latestVital">38.2 C logged</span>
+                  </div>
+                  <form class="checkin-form" id="checkinForm">
+                    <input id="checkTemp" type="number" min="34" max="43" step="0.1" value="38.2" aria-label="Temperature" />
+                    <select id="checkMood" aria-label="How patient feels">
+                      <option value="Tired">Tired</option>
+                      <option value="Better">Better</option>
+                      <option value="Worse">Worse</option>
+                    </select>
+                    <input id="checkNote" type="text" value="Headache is lower than yesterday" aria-label="Daily symptom note" />
+                    <button class="primary-action" type="submit">Log</button>
+                  </form>
+                  <div class="timeline" id="timeline">
+                    <div class="timeline-item">
+                      <strong>Today 8:15 AM <span>38.2 C</span></strong>
+                      <span>Tired. Fever and headache reported to Dr. Hana.</span>
+                    </div>
+                    <div class="timeline-item">
+                      <strong>Yesterday 7:40 PM <span>38.6 C</span></strong>
+                      <span>Outreach reminder sent because clinic access is limited.</span>
+                    </div>
+                  </div>
+                </article>
+              </section>
+
+              <section class="flow-grid" aria-label="Care enrollment flow">
+                <article class="flow-step">
+                  <div class="step-num">1</div>
+                  <h3>Intake</h3>
+                  <p>Patient submits age, location, symptoms, risk signs, and short medical context.</p>
+                </article>
+                <article class="flow-step">
+                  <div class="step-num">2</div>
+                  <h3>Triage</h3>
+                  <p>The platform scores urgency and separates emergency, priority, and routine cases.</p>
+                </article>
+                <article class="flow-step">
+                  <div class="step-num">3</div>
+                  <h3>Enrollment</h3>
+                  <p>The patient is assigned to an available doctor with the right specialty and language.</p>
+                </article>
+                <article class="flow-step">
+                  <div class="step-num">4</div>
+                  <h3>Follow-up</h3>
+                  <p>Rural coordinators track reminders, referrals, transport needs, and missed visits.</p>
+                </article>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="mode-view" id="doctor-view">
+          <div class="role-grid">
+            <article class="role-card">
+              <div class="role-top">
+                <div>
+                  <h3>Doctor Queue</h3>
+                  <p>Cases arrive with structured triage, patient notes, location, and red-flag indicators.</p>
+                </div>
+                <span class="badge">Live</span>
+              </div>
+              <div class="queue">
+                <div class="queue-item">
+                  <strong>Aster, 34 <span class="risk-high">High</span></strong>
+                  <p id="doctorQueueSummary">Fever, rural area, clinic closed, appointment requested today.</p>
+                  <div class="card-actions">
+                    <button class="mini-action primary" type="button" id="acceptCaseButton">Accept Case</button>
+                    <button class="mini-action" type="button" id="doctorChatButton">Open Chat</button>
+                  </div>
+                </div>
+                <div class="queue-item">
+                  <strong>Samuel, 61 <span class="risk-mid">Medium</span></strong>
+                  <p>Blood pressure follow-up, needs medication review.</p>
+                </div>
+              </div>
+            </article>
+            <article class="role-card">
+              <div class="role-top">
+                <div>
+                  <h3>Consult Workspace</h3>
+                  <p>Doctors see the intake summary, write care notes, request labs, and issue referrals.</p>
+                </div>
+                <span class="badge">Secure</span>
+              </div>
+              <div class="mini-chart" aria-hidden="true">
+                <span style="height:42%"></span>
+                <span style="height:76%"></span>
+                <span style="height:58%"></span>
+                <span style="height:34%"></span>
+              </div>
+              <div class="doctor-actions">
+                <button class="mini-action primary" type="button" id="publishRecommendationButton">Publish Recommendation</button>
+                <button class="mini-action" type="button" id="requestVitalsButton">Request Vitals</button>
+              </div>
+            </article>
+            <article class="role-card">
+              <div class="role-top">
+                <div>
+                  <h3>Care Plan</h3>
+                  <p>Every accepted case becomes an enrollment record with follow-up tasks and escalation status.</p>
+                </div>
+                <span class="badge">Tracked</span>
+              </div>
+              <div class="queue">
+                <div class="queue-item">
+                  <strong>Next visit <span id="doctorNextVisit">3 days</span></strong>
+                  <p id="doctorCareStatus">Outreach team calls patient and confirms medicine access.</p>
+                </div>
+                <div class="queue-item">
+                  <strong>Referral <span>Open</span></strong>
+                  <p>Nearest clinic receives the doctor's note before arrival.</p>
+                </div>
+              </div>
+            </article>
+            <article class="role-card">
+              <div class="role-top">
+                <div>
+                  <h3>Patient Profile</h3>
+                  <p>Doctors open one profile before chat: allergies, medications, history, risk signs, and contacts.</p>
+                </div>
+                <span class="badge">Shared</span>
+              </div>
+              <div class="queue">
+                <div class="queue-item">
+                  <strong>Aster Mohammed <span>34</span></strong>
+                  <p id="doctorProfileSummary">Penicillin allergy, past malaria treatment, fever for 2 to 3 days, rural access risk.</p>
+                </div>
+                <div class="queue-item">
+                  <strong>Daily check-in <span>Open</span></strong>
+                  <p id="doctorCheckinSummary">Doctor can message, ask for symptoms, and update the care plan every day.</p>
+                </div>
+              </div>
+            </article>
+            <article class="role-card">
+              <div class="role-top">
+                <div>
+                  <h3>My Patients</h3>
+                  <p>Active patients assigned to this doctor with the latest chat context.</p>
+                </div>
+                <span class="badge">1 active</span>
+              </div>
+              <div class="queue">
+                <div class="queue-item">
+                  <strong>Aster Mohammed <span class="risk-high">Priority</span></strong>
+                  <p id="myPatientSummary">Fever or infection symptoms, rural area, latest vital: 38.2 C logged.</p>
+                </div>
+                <div class="queue-item">
+                  <strong>Chat preview <span>Open</span></strong>
+                  <p id="myPatientChatPreview">Patient: It is still around 38.2 and I feel tired. Doctor: Keep your phone nearby for today's appointment.</p>
+                  <div class="card-actions">
+                    <button class="mini-action primary" type="button" id="myPatientChatButton">View Chat</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel chat-card doctor-side-chat" aria-labelledby="doctor-chat-title">
+            <div class="chat-head">
+              <div>
+                <h2 id="doctor-chat-title">Patient Chat</h2>
+                <p class="panel-note">Same conversation as the patient side, shown from the doctor's workspace.</p>
+              </div>
+              <span class="chat-status">Aster online</span>
+            </div>
+            <div class="messages" id="doctorChatMessages" aria-live="polite">
+              <div class="message doctor">
+                I reviewed your profile and symptoms. Please tell me if your fever is higher today.
+                <small>Dr. Hana, 8:10 AM</small>
+              </div>
+              <div class="message patient">
+                It is still around 38.2 and I feel tired.
+                <small>Aster, 8:12 AM</small>
+              </div>
+              <div class="message doctor">
+                Drink fluids, avoid taking extra medicine beyond the dose, and keep your phone nearby for today's appointment.
+                <small>Dr. Hana, 8:15 AM</small>
+              </div>
+            </div>
+            <form class="chat-form" id="doctorChatForm">
+              <input id="doctorChatInput" type="text" value="Please send another temperature reading before 4 PM" aria-label="Message patient" />
+              <button class="primary-action" type="submit">Send</button>
+            </form>
+          </article>
+        </section>
+
+        <section class="mode-view" id="chat-view">
+          <div class="doctor-profile-layout">
+            <aside class="panel page-panel">
+              <p class="page-kicker">Conversation</p>
+              <h2 class="panel-title">Aster Mohammed and <span id="chatPageDoctorName">Dr. Hana Bekele</span></h2>
+              <p class="panel-note">Shared patient-doctor chat with current profile, triage, and follow-up context.</p>
+              <div class="queue">
+                <div class="queue-item">
+                  <strong>Priority <span id="chatPagePriority">Priority appointment</span></strong>
+                  <p id="chatPageSummary">Fever or infection symptoms, rural area, latest vital: 38.2 C logged.</p>
+                </div>
+                <div class="queue-item">
+                  <strong>Medical profile <span>Shared</span></strong>
+                  <p id="chatPageProfile">Penicillin allergy, past malaria treatment. Current medicine: paracetamol when fever rises.</p>
+                </div>
+                <div class="queue-item">
+                  <strong>Next action <span id="chatPageNextAction">Book slot</span></strong>
+                  <p id="chatPageNextActionCopy">Doctor can guide the patient, request vitals, or convert the chat into an appointment.</p>
+                </div>
+              </div>
+            </aside>
+
+            <article class="panel chat-card doctor-side-chat" aria-labelledby="chat-page-title">
+              <div class="chat-head">
+                <div>
+                  <h2 id="chat-page-title">Chat</h2>
+                  <p class="panel-note">Messages sent here appear in both patient and doctor views.</p>
+                </div>
+                <span class="chat-status">Both online</span>
+              </div>
+              <div class="messages" id="mainChatMessages" aria-live="polite">
+                <div class="message doctor">
+                  I reviewed your profile and symptoms. Please tell me if your fever is higher today.
+                  <small>Dr. Hana, 8:10 AM</small>
+                </div>
+                <div class="message patient">
+                  It is still around 38.2 and I feel tired.
+                  <small>Aster, 8:12 AM</small>
+                </div>
+                <div class="message doctor">
+                  Drink fluids, avoid taking extra medicine beyond the dose, and keep your phone nearby for today's appointment.
+                  <small>Dr. Hana, 8:15 AM</small>
+                </div>
+              </div>
+              <form class="chat-form main-chat-form" id="mainChatForm">
+                <select id="mainChatSender" aria-label="Send as">
+                  <option value="patient">Patient</option>
+                  <option value="doctor">Doctor</option>
+                </select>
+                <input id="mainChatInput" type="text" value="I want to ask about my symptoms" aria-label="Chat message" />
+                <button class="primary-action" type="submit">Send</button>
+              </form>
+            </article>
+          </div>
+        </section>
+
+        <section class="mode-view" id="outreach-view">
+          <div class="workbench">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Rural Outreach Console</h2>
+                  <p class="panel-note">For coordinators managing people with limited clinic access.</p>
+                </div>
+              </div>
+              <div class="intake-form">
+                <div class="queue-item">
+                  <strong>Missed appointment <span class="risk-high">Action</span></strong>
+                  <p id="outreachAppointmentStatus">Call patient, confirm transport, and reschedule with the same doctor.</p>
+                  <div class="card-actions">
+                    <button class="mini-action primary" type="button" id="assignTransportButton">Assign Transport</button>
+                    <button class="mini-action" type="button" id="callPatientButton">Call Patient</button>
+                  </div>
+                </div>
+                <div class="queue-item">
+                  <strong>Medicine access <span class="risk-mid">Pending</span></strong>
+                  <p id="medicineAccessStatus">Local health worker needs prescription confirmation before delivery.</p>
+                  <div class="card-actions">
+                    <button class="mini-action" type="button" id="confirmMedicineButton">Confirm Medicine</button>
+                  </div>
+                </div>
+                <div class="queue-item">
+                  <strong>Community awareness <span>Ready</span></strong>
+                  <p id="awarenessStatus">Group patients by topic: fever, maternal health, chronic care, and sanitation.</p>
+                  <div class="card-actions">
+                    <button class="mini-action" type="button" id="syncOfflineButton">Sync Offline List</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section class="map-panel" aria-label="Rural case map">
+              <div class="map-road"></div>
+              <div class="map-dot"></div>
+              <div class="map-dot"></div>
+              <div class="map-dot"></div>
+              <div class="map-label">
+                <strong>3 villages need follow-up today</strong>
+                <span>Priority cases are grouped by distance, doctor availability, and transport risk.</span>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="mode-view" id="doctor-profile-view">
+          <div class="back-row">
+            <button class="secondary-action" type="button" id="backToPatientButton">Back to Patient</button>
+          </div>
+          <div class="doctor-profile-layout">
+            <section class="panel doctor-profile-main" aria-labelledby="doctor-profile-title">
+              <div class="doctor-profile-top">
+                <div class="doctor-photo" aria-hidden="true"></div>
+                <div>
+                  <p class="page-kicker">Doctor Profile</p>
+                  <h2 id="doctor-profile-title">Dr. Hana Bekele</h2>
+                  <p class="panel-note" id="doctorProfileSpecialty">General medicine and infectious disease screening</p>
+                </div>
+              </div>
+              <div class="doctor-stat-grid">
+                <div class="doctor-stat">
+                  <span>Match score</span>
+                  <strong id="doctorProfileMatch">94%</strong>
+                </div>
+                <div class="doctor-stat">
+                  <span>Experience</span>
+                  <strong id="doctorProfileExperience">9 years</strong>
+                </div>
+                <div class="doctor-stat">
+                  <span>Response</span>
+                  <strong>Under 10 min</strong>
+                </div>
+              </div>
+              <div class="tags">
+                <span class="tag">Licensed physician</span>
+                <span class="tag">Amharic / English</span>
+                <span class="tag">Telehealth ready</span>
+                <span class="tag">Referral capable</span>
+              </div>
+              <p class="page-lead" id="doctorProfileBio">
+                Focused on early triage, health education, and follow-up for patients who may not reach a clinic quickly.
+              </p>
+              <div class="doctor-actions">
+                <button class="primary-action" type="button" id="profileStartChatButton">Start Chat</button>
+                <button class="mini-action" type="button" id="profileBookButton">Book Appointment</button>
+              </div>
+            </section>
+
+            <aside class="panel page-panel">
+              <p class="page-kicker">Availability</p>
+              <div class="schedule" aria-label="Doctor profile appointment slots">
+                <div class="slot"><strong>Today</strong><span>4:30 PM</span></div>
+                <div class="slot"><strong>Today</strong><span>6:00 PM</span></div>
+                <div class="slot"><strong>Tomorrow</strong><span>9:15 AM</span></div>
+              </div>
+              <div class="queue">
+                <div class="queue-item">
+                  <strong>Best for <span id="doctorProfileBestFor">Fever</span></strong>
+                  <p id="doctorProfileBestForCopy">Infection symptoms, fever monitoring, medication guidance, and clinic referral decisions.</p>
+                </div>
+                <div class="queue-item">
+                  <strong>Care style <span>Continuous</span></strong>
+                  <p>Reviews the patient profile, answers daily chat updates, and keeps outreach coordinators informed.</p>
+                </div>
+                <div class="queue-item">
+                  <strong>Clinic network <span>Referral</span></strong>
+                  <p>Can prepare referral notes before the patient reaches a health center.</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="mode-view" id="about-view">
+          <section class="panel page-panel" aria-labelledby="about-title">
+            <p class="page-kicker">About CareBridge</p>
+            <h2 class="page-title" id="about-title">A health access system for awareness, triage, doctor enrollment, and rural follow-up.</h2>
+            <p class="page-lead">
+              CareBridge helps people move from confusion to care. A patient shares symptoms and medical profile data,
+              receives doctor-backed recommendations, gets matched with a health expert, chats daily, and stays visible
+              to rural outreach coordinators when distance, transport, or medicine access becomes a barrier.
+            </p>
+          </section>
+
+          <section class="detail-grid" aria-label="Problems the system solves">
+            <article class="detail-card">
+              <h3>Low Health Awareness</h3>
+              <p>Many people delay care because they do not know which symptoms are dangerous, what to track, or when to contact a professional.</p>
+            </article>
+            <article class="detail-card">
+              <h3>Rural Access Gap</h3>
+              <p>People outside major cities can face long travel, limited clinic hours, weak follow-up, and difficulty reaching the right health worker.</p>
+            </article>
+            <article class="detail-card">
+              <h3>Doctor Shortage Pressure</h3>
+              <p>Doctors and health experts need structured patient information before consultation so limited time goes to the highest-risk cases first.</p>
+            </article>
+            <article class="detail-card">
+              <h3>Fragmented Medical Profiles</h3>
+              <p>Patients often repeat history, allergies, medicines, and emergency contacts. CareBridge keeps that profile ready for every consultation.</p>
+            </article>
+            <article class="detail-card">
+              <h3>Missed Follow-up</h3>
+              <p>After advice is given, patients may miss appointments or fail to report worsening symptoms. Daily chat and check-ins keep the case active.</p>
+            </article>
+            <article class="detail-card">
+              <h3>Outreach Coordination</h3>
+              <p>Rural coordinators can prioritize transport, phone calls, medicine access, and village awareness work from one shared case record.</p>
+            </article>
+          </section>
+
+          <section class="panel page-panel">
+            <p class="page-kicker">Why it matters in Ethiopia</p>
+            <div class="detail-grid">
+              <article class="detail-card">
+                <h3>Distance to Care</h3>
+                <p>Many communities are far from hospitals or specialists, so early remote triage can prevent small problems from becoming emergencies.</p>
+              </article>
+              <article class="detail-card">
+                <h3>Uneven Specialist Access</h3>
+                <p>Specialists are concentrated in larger areas. Matching patients to available experts helps route scarce expertise more fairly.</p>
+              </article>
+              <article class="detail-card">
+                <h3>Preventable Delays</h3>
+                <p>When patients receive clear recommendations, danger-sign education, and follow-up reminders, they can act earlier and with confidence.</p>
+              </article>
+            </div>
+          </section>
+        </section>
+
+        <section class="footer-strip">
+          <div>
+            <strong>Presentation angle</strong>
+            <span>CareBridge turns health awareness into a practical care path: profile, chat, triage, enroll, follow up.</span>
+          </div>
+          <button class="secondary-action" type="button" id="demoButton">Run Demo Scenario</button>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const form = document.querySelector("#intakeForm");
+      const scoreNumber = document.querySelector("#scoreNumber");
+      const scoreBand = document.querySelector("#scoreBand");
+      const scoreCopy = document.querySelector("#scoreCopy");
+      const doctorTitle = document.querySelector("#doctor-title");
+      const doctorSpecialty = document.querySelector("#doctorSpecialty");
+      const doctorMatch = document.querySelector("#doctorMatch");
+      const doctorMode = document.querySelector("#doctorMode");
+      const matchedDoctorCard = document.querySelector("#matchedDoctorCard");
+      const viewDoctorProfileButton = document.querySelector("#viewDoctorProfileButton");
+      const backToPatientButton = document.querySelector("#backToPatientButton");
+      const profileStartChatButton = document.querySelector("#profileStartChatButton");
+      const profileBookButton = document.querySelector("#profileBookButton");
+      const doctorProfileTitle = document.querySelector("#doctor-profile-title");
+      const doctorProfileSpecialty = document.querySelector("#doctorProfileSpecialty");
+      const doctorProfileMatch = document.querySelector("#doctorProfileMatch");
+      const doctorProfileExperience = document.querySelector("#doctorProfileExperience");
+      const doctorProfileBio = document.querySelector("#doctorProfileBio");
+      const doctorProfileBestFor = document.querySelector("#doctorProfileBestFor");
+      const doctorProfileBestForCopy = document.querySelector("#doctorProfileBestForCopy");
+      const demoButton = document.querySelector("#demoButton");
+      const profileAge = document.querySelector("#profileAge");
+      const profileAccess = document.querySelector("#profileAccess");
+      const profileConcern = document.querySelector("#profileConcern");
+      const profileAlert = document.querySelector("#profileAlert");
+      const chatForm = document.querySelector("#chatForm");
+      const chatInput = document.querySelector("#chatInput");
+      const chatMessages = document.querySelector("#chatMessages");
+      const doctorChatForm = document.querySelector("#doctorChatForm");
+      const doctorChatInput = document.querySelector("#doctorChatInput");
+      const doctorChatMessages = document.querySelector("#doctorChatMessages");
+      const mainChatForm = document.querySelector("#mainChatForm");
+      const mainChatInput = document.querySelector("#mainChatInput");
+      const mainChatSender = document.querySelector("#mainChatSender");
+      const mainChatMessages = document.querySelector("#mainChatMessages");
+      const chatPageDoctorName = document.querySelector("#chatPageDoctorName");
+      const chatPagePriority = document.querySelector("#chatPagePriority");
+      const chatPageSummary = document.querySelector("#chatPageSummary");
+      const chatPageProfile = document.querySelector("#chatPageProfile");
+      const chatPageNextAction = document.querySelector("#chatPageNextAction");
+      const chatPageNextActionCopy = document.querySelector("#chatPageNextActionCopy");
+      const historyInput = document.querySelector("#historyInput");
+      const medicineInput = document.querySelector("#medicineInput");
+      const contactInput = document.querySelector("#contactInput");
+      const profileHistory = document.querySelector("#profileHistory");
+      const profileMedicine = document.querySelector("#profileMedicine");
+      const profileContact = document.querySelector("#profileContact");
+      const appointmentStatus = document.querySelector("#appointmentStatus");
+      const appointmentHint = document.querySelector("#appointmentHint");
+      const savedCount = document.querySelector("#savedCount");
+      const planProgressText = document.querySelector("#planProgressText");
+      const planProgressBar = document.querySelector("#planProgressBar");
+      const planBadge = document.querySelector("#planBadge");
+      const planDoctorTask = document.querySelector("#planDoctorTask");
+      const planOutreachTask = document.querySelector("#planOutreachTask");
+      const careSummary = document.querySelector("#careSummary");
+      const latestVital = document.querySelector("#latestVital");
+      const checkinForm = document.querySelector("#checkinForm");
+      const checkTemp = document.querySelector("#checkTemp");
+      const checkMood = document.querySelector("#checkMood");
+      const checkNote = document.querySelector("#checkNote");
+      const timeline = document.querySelector("#timeline");
+      const bookSlotButton = document.querySelector("#bookSlotButton");
+      const shareProfileButton = document.querySelector("#shareProfileButton");
+      const emergencyButton = document.querySelector("#emergencyButton");
+      const doctorQueueSummary = document.querySelector("#doctorQueueSummary");
+      const doctorProfileSummary = document.querySelector("#doctorProfileSummary");
+      const doctorCheckinSummary = document.querySelector("#doctorCheckinSummary");
+      const doctorCareStatus = document.querySelector("#doctorCareStatus");
+      const doctorNextVisit = document.querySelector("#doctorNextVisit");
+      const acceptCaseButton = document.querySelector("#acceptCaseButton");
+      const doctorChatButton = document.querySelector("#doctorChatButton");
+      const myPatientChatButton = document.querySelector("#myPatientChatButton");
+      const myPatientSummary = document.querySelector("#myPatientSummary");
+      const myPatientChatPreview = document.querySelector("#myPatientChatPreview");
+      const publishRecommendationButton = document.querySelector("#publishRecommendationButton");
+      const requestVitalsButton = document.querySelector("#requestVitalsButton");
+      const assignTransportButton = document.querySelector("#assignTransportButton");
+      const callPatientButton = document.querySelector("#callPatientButton");
+      const confirmMedicineButton = document.querySelector("#confirmMedicineButton");
+      const syncOfflineButton = document.querySelector("#syncOfflineButton");
+      const outreachAppointmentStatus = document.querySelector("#outreachAppointmentStatus");
+      const medicineAccessStatus = document.querySelector("#medicineAccessStatus");
+      const awarenessStatus = document.querySelector("#awarenessStatus");
+      const feedDoctor = document.querySelector("#feedDoctor");
+      const feedSlots = [
+        {
+          label: document.querySelector("#feedLabelOne"),
+          title: document.querySelector("#feedTitleOne"),
+          copy: document.querySelector("#feedCopyOne"),
+          source: document.querySelector("#feedSourceOne"),
+        },
+        {
+          label: document.querySelector("#feedLabelTwo"),
+          title: document.querySelector("#feedTitleTwo"),
+          copy: document.querySelector("#feedCopyTwo"),
+          source: document.querySelector("#feedSourceTwo"),
+        },
+        {
+          label: document.querySelector("#feedLabelThree"),
+          title: document.querySelector("#feedTitleThree"),
+          copy: document.querySelector("#feedCopyThree"),
+          source: document.querySelector("#feedSourceThree"),
+        },
+      ];
+      const planChecks = [...document.querySelectorAll(".plan-check")];
+      const saveButtons = [...document.querySelectorAll(".save-feed")];
+      const askButtons = [...document.querySelectorAll(".ask-feed")];
+      let savedAdviceCount = 0;
+      let activeDoctorName = "Dr. Hana Bekele";
+      let lastHandoffDoctor = "";
+
+      const doctors = {
+        fever: ["Dr. Hana Bekele", "General medicine and infectious disease screening", "94% match"],
+        breathing: ["Dr. Meron Tesfaye", "Respiratory care and emergency triage", "97% match"],
+        maternal: ["Dr. Lidiya Alemu", "Maternal health and antenatal care", "96% match"],
+        chronic: ["Dr. Dawit Girma", "Chronic disease and medication review", "92% match"],
+        mental: ["Dr. Sara Mohammed", "Mental health support and counseling", "90% match"],
+      };
+
+      const doctorProfiles = {
+        "Dr. Hana Bekele": {
+          experience: "9 years",
+          bio: "General physician focused on fever, infection screening, patient education, and referral decisions for people who cannot reach a clinic quickly.",
+          bestFor: "Fever",
+          bestForCopy: "Infection symptoms, fever monitoring, medication guidance, and clinic referral decisions.",
+        },
+        "Dr. Meron Tesfaye": {
+          experience: "11 years",
+          bio: "Respiratory care doctor focused on breathing difficulty, emergency escalation, oxygen-risk screening, and fast referral coordination.",
+          bestFor: "Breathing risk",
+          bestForCopy: "Shortness of breath, chest symptoms, danger-sign triage, and urgent clinic routing.",
+        },
+        "Dr. Lidiya Alemu": {
+          experience: "8 years",
+          bio: "Maternal health clinician helping patients understand warning signs, appointment timing, nutrition, and safe referral planning.",
+          bestFor: "Maternal care",
+          bestForCopy: "Pregnancy warning signs, antenatal follow-up, nutrition guidance, and transport planning.",
+        },
+        "Dr. Dawit Girma": {
+          experience: "12 years",
+          bio: "Chronic-care physician supporting blood pressure, diabetes, medicine adherence, and long-term follow-up.",
+          bestFor: "Chronic care",
+          bestForCopy: "Blood pressure, diabetes, medication review, lifestyle advice, and recurring check-ins.",
+        },
+        "Dr. Sara Mohammed": {
+          experience: "7 years",
+          bio: "Mental health clinician supporting stress check-ins, safety planning, counseling access, and daily emotional-health tracking.",
+          bestFor: "Mental health",
+          bestForCopy: "Stress, sleep, anxiety symptoms, safety planning, and counseling follow-up.",
+        },
+      };
+
+      const concernLabels = {
+        fever: "Fever or infection symptoms",
+        breathing: "Breathing difficulty",
+        maternal: "Maternal health",
+        chronic: "Diabetes or blood pressure",
+        mental: "Stress or mental health",
+      };
+
+      const accessLabels = {
+        urban: "City / town",
+        rural: "Rural area",
+        remote: "Remote village",
+      };
+
+      const recommendationFeeds = {
+        fever: [
+          ["Today", "Track fever every 6 hours", "Record temperature, drink fluids, and message the doctor if it rises above 39 C.", "Doctor guidance"],
+          ["Awareness", "Watch for dehydration signs", "Dry mouth, dizziness, or very little urine should be reported in the daily chat.", "Based on profile"],
+          ["Follow-up", "Prepare for today's call", "Keep your medicine, temperature notes, and emergency contact nearby.", "Care plan"],
+        ],
+        breathing: [
+          ["Urgent", "Sit upright and reduce movement", "If breathing becomes worse, chest pain starts, or lips look blue, use emergency escalation immediately.", "Doctor alert"],
+          ["Check-in", "Send breathing updates twice today", "Use the chat to report coughing, chest tightness, fever, and whether symptoms change after resting.", "Daily chat"],
+          ["Access", "Keep a transport option ready", "Because your area is remote, the outreach team should know who can take you to the nearest clinic.", "Outreach plan"],
+        ],
+        maternal: [
+          ["Today", "Track pain, bleeding, and movement", "Send any bleeding, severe headache, swelling, fever, or reduced baby movement to the doctor immediately.", "Maternal care"],
+          ["Nutrition", "Eat small balanced meals", "Prioritize clean water, iron-rich food, and any supplements already approved by your clinician.", "Doctor guidance"],
+          ["Follow-up", "Confirm your next checkup", "The outreach team can help plan transport and reminders for antenatal care.", "Care plan"],
+        ],
+        chronic: [
+          ["Today", "Log blood pressure or sugar", "Send readings in the daily chat before taking new advice about medicine changes.", "Doctor guidance"],
+          ["Medicine", "Do not skip regular medication", "If supplies are low, mark it in chat so the outreach team can help before doses run out.", "Medication plan"],
+          ["Awareness", "Reduce salt and sugary drinks", "Small food choices help control symptoms while waiting for the doctor review.", "Health education"],
+        ],
+        mental: [
+          ["Check-in", "Rate your stress today", "Send a 1 to 10 stress score and mention sleep, appetite, and any unsafe thoughts.", "Doctor guidance"],
+          ["Grounding", "Use a 5-minute breathing pause", "Slow breathing and a quiet place can help while waiting for your counseling appointment.", "Daily support"],
+          ["Support", "Choose one trusted contact", "Add someone you can call if symptoms feel overwhelming or you need help reaching care.", "Safety plan"],
+        ],
+      };
+
+      function updateFeed(concern, doctorName, location) {
+        const items = recommendationFeeds[concern] || recommendationFeeds.fever;
+        const shortDoctor = doctorName.split(" ").slice(0, 2).join(" ");
+        feedDoctor.textContent = `Curated by ${shortDoctor}`;
+
+        items.forEach((item, index) => {
+          const [label, title, copy, source] = item;
+          feedSlots[index].label.textContent = label;
+          feedSlots[index].title.textContent = title;
+          feedSlots[index].copy.textContent =
+            index === 2 && location !== "urban" ? `${copy} Rural access is included in this recommendation.` : copy;
+          feedSlots[index].source.textContent = source;
+        });
+      }
+
+      function showMode(mode) {
+        document.querySelectorAll(".mode-btn").forEach((item) => {
+          item.setAttribute("aria-pressed", String(item.dataset.mode === mode));
+        });
+        document.querySelectorAll(".mode-view").forEach((view) => view.classList.remove("active"));
+        const target = document.querySelector(`#${mode}-view`);
+        if (target) {
+          target.classList.add("active");
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function showDoctorProfile() {
+        showMode("doctor-profile");
+      }
+
+      function openDoctorSideChat() {
+        showMode("chat");
+        window.setTimeout(() => {
+          document.querySelector("#chat-page-title").scrollIntoView({ behavior: "smooth", block: "center" });
+          mainChatSender.value = "doctor";
+          mainChatInput.focus();
+        }, 250);
+      }
+
+      function updateDoctorProfile() {
+        const profile = doctorProfiles[activeDoctorName] || doctorProfiles["Dr. Hana Bekele"];
+        doctorProfileTitle.textContent = activeDoctorName;
+        doctorProfileSpecialty.textContent = doctorSpecialty.textContent;
+        doctorProfileMatch.textContent = doctorMatch.textContent.replace(" match", "");
+        doctorProfileExperience.textContent = profile.experience;
+        doctorProfileBio.textContent = profile.bio;
+        doctorProfileBestFor.textContent = profile.bestFor;
+        doctorProfileBestForCopy.textContent = profile.bestForCopy;
+      }
+
+      function appendChatMessage(text, sender = "doctor", time = "now") {
+        const doctorLabel = activeDoctorName.split(" ").slice(0, 2).join(" ");
+        const labels = {
+          patient: { patientView: "You", doctorView: "Aster" },
+          doctor: { patientView: doctorLabel, doctorView: "You" },
+        };
+
+        [
+          { container: chatMessages, label: labels[sender].patientView },
+          { container: doctorChatMessages, label: labels[sender].doctorView },
+          { container: mainChatMessages, label: sender === "patient" ? "Aster" : doctorLabel },
+        ].forEach(({ container, label }) => {
+          const message = document.createElement("div");
+          message.className = `message ${sender}`;
+          message.textContent = text;
+          const stamp = document.createElement("small");
+          stamp.textContent = `${label}, ${time}`;
+          message.append(stamp);
+          container.append(message);
+          container.scrollTop = container.scrollHeight;
+        });
+        myPatientChatPreview.textContent = `${sender === "patient" ? "Patient" : "Doctor"}: ${text}`;
+      }
+
+      function updatePlanProgress() {
+        const completed = planChecks.filter((item) => item.checked).length;
+        const percent = Math.round((completed / planChecks.length) * 100);
+        planProgressText.textContent = `${percent}%`;
+        planProgressBar.style.width = `${percent}%`;
+        planBadge.textContent = `${completed} of ${planChecks.length} done`;
+      }
+
+      function markPlanTask(index) {
+        if (planChecks[index]) {
+          planChecks[index].checked = true;
+          updatePlanProgress();
+        }
+      }
+
+      function updateOperationalSummaries(concern, location, duration, temperature, risks) {
+        const concernText = concernLabels[concern] || "Symptoms";
+        const accessText = accessLabels[location] || "Access unknown";
+        const riskText = risks.length ? `${risks.length} red flag${risks.length > 1 ? "s" : ""}` : "no red flags";
+        careSummary.textContent = `Doctor plan for ${concernText.toLowerCase()}, ${accessText.toLowerCase()}, ${duration} day symptom history, and ${riskText}.`;
+        planDoctorTask.textContent = `Choose the best slot with ${activeDoctorName} today.`;
+        planOutreachTask.textContent =
+          location === "urban" ? "Coordinator stays available if referral is needed." : "Coordinator confirms phone access, route, and transport support.";
+        doctorQueueSummary.textContent = `${concernText}, ${accessText.toLowerCase()}, ${temperature} C, ${riskText}.`;
+        myPatientSummary.textContent = `${concernText}, ${accessText.toLowerCase()}, latest vital: ${latestVital.textContent}.`;
+        doctorProfileSummary.textContent = `${historyInput.value || "No history listed"}, ${medicineInput.value || "no medicine listed"}, ${concernText.toLowerCase()}, ${accessText.toLowerCase()}.`;
+        doctorCheckinSummary.textContent = `Latest daily log: ${latestVital.textContent}. Doctor can request more vitals or update care plan.`;
+        chatPageDoctorName.textContent = activeDoctorName;
+        chatPagePriority.textContent = scoreBand.textContent;
+        chatPageSummary.textContent = `${concernText}, ${accessText.toLowerCase()}, latest vital: ${latestVital.textContent}.`;
+        chatPageProfile.textContent = `${historyInput.value || "No history listed"}. Current medicine: ${medicineInput.value || "not listed"}.`;
+      }
+
+      function openDoctorChatFromIntake() {
+        const doctorFirstName = activeDoctorName.split(" ").slice(0, 2).join(" ");
+        appointmentHint.textContent = `${activeDoctorName} is ready to chat. Book a slot or continue the daily check-in.`;
+        doctorCareStatus.textContent = "Patient was moved into doctor chat after matching.";
+        form.querySelector(".primary-action").textContent = "Continue Chatting";
+
+        if (lastHandoffDoctor !== activeDoctorName) {
+          appendChatMessage(
+            `You are matched with ${doctorFirstName}. I have your profile, symptoms, medicine, and risk score. What changed today?`,
+          );
+          lastHandoffDoctor = activeDoctorName;
+        }
+
+        showMode("chat");
+        window.setTimeout(() => {
+          mainChatSender.value = "patient";
+          mainChatInput.focus();
+        }, 450);
+      }
+
+      function calculateScore() {
+        const data = new FormData(form);
+        const age = Number(data.get("age") || 0);
+        const location = data.get("location");
+        const concern = data.get("mainConcern");
+        const duration = Number(data.get("duration") || 1);
+        const temperature = Number(data.get("temperature") || 36.7);
+        const risks = data.getAll("risk");
+
+        let score = 32;
+        if (age < 5 || age > 60) score += 14;
+        if (location === "rural") score += 12;
+        if (location === "remote") score += 20;
+        if (duration >= 3) score += 6;
+        if (duration >= 7) score += 12;
+        if (duration >= 14) score += 8;
+        if (temperature >= 38) score += 10;
+        if (temperature >= 39.5) score += 10;
+        if (concern === "breathing") score += 22;
+        if (concern === "maternal") score += 14;
+        if (concern === "chronic") score += 8;
+        score += risks.length * 15;
+        score = Math.min(100, score);
+
+        const doctor = doctors[concern] || doctors.fever;
+        activeDoctorName = doctor[0];
+        doctorTitle.textContent = doctor[0];
+        doctorSpecialty.textContent = doctor[1];
+        doctorMatch.textContent = doctor[2];
+        doctorMode.textContent = location === "urban" ? "Video first" : "Phone or outreach";
+        updateFeed(concern, doctor[0], location);
+        updateDoctorProfile();
+        profileAge.textContent = `${age || "--"} years`;
+        profileAccess.textContent = accessLabels[location] || "Not selected";
+        profileConcern.textContent = concernLabels[concern] || "Not selected";
+        profileHistory.textContent = historyInput.value || "No medical history added";
+        profileMedicine.textContent = medicineInput.value || "No current medicine added";
+        profileContact.textContent = contactInput.value || "No emergency contact added";
+        updateOperationalSummaries(concern, location, duration, temperature, risks);
+
+        scoreNumber.textContent = score;
+        if (score >= 82) {
+          scoreBand.textContent = "Emergency escalation";
+          scoreCopy.textContent =
+            "This case should be escalated immediately, with the doctor and outreach coordinator both notified.";
+          profileAlert.textContent =
+            "High-risk profile: doctor sees allergies, medicine, emergency contact, and red flags before chat starts.";
+        } else if (score >= 55) {
+          scoreBand.textContent = "Priority appointment";
+          scoreCopy.textContent =
+            "This patient should be connected to a doctor today and monitored by the outreach team if travel access is limited.";
+          profileAlert.textContent =
+            "Priority profile: doctor reviews medical history, current medicine, location, and daily check-in status.";
+        } else {
+          scoreBand.textContent = "Routine consultation";
+          scoreCopy.textContent =
+            "This patient can be enrolled for a standard consultation, with reminders and health-awareness content attached.";
+          profileAlert.textContent =
+            "Routine profile: doctor sees medical history, medicine, risk signs, and prevention reminders.";
+        }
+        chatPagePriority.textContent = scoreBand.textContent;
+      }
+
+      form.addEventListener("input", calculateScore);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        calculateScore();
+        openDoctorChatFromIntake();
+      });
+
+      chatForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+        appendChatMessage(text, "patient", "now");
+        appendChatMessage("Thanks. I added that to your daily record and will review it before the appointment.");
+        chatInput.value = "";
+      });
+
+      doctorChatForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = doctorChatInput.value.trim();
+        if (!text) return;
+        appendChatMessage(text, "doctor", "now");
+        doctorCareStatus.textContent = "Doctor sent a chat update to the patient.";
+        doctorChatInput.value = "";
+      });
+
+      mainChatForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = mainChatInput.value.trim();
+        if (!text) return;
+        appendChatMessage(text, mainChatSender.value, "now");
+        doctorCareStatus.textContent =
+          mainChatSender.value === "doctor" ? "Doctor sent a chat update to the patient." : "Patient sent a new message to the doctor.";
+        mainChatInput.value = "";
+      });
+
+      saveButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          if (button.disabled) return;
+          savedAdviceCount += 1;
+          savedCount.textContent = savedAdviceCount;
+          button.textContent = "Saved";
+          button.disabled = true;
+        });
+      });
+
+      askButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const item = feedSlots[Number(button.dataset.feedIndex)];
+          appendChatMessage(`Question about recommendation: ${item.title.textContent}`, "patient", "now");
+          appendChatMessage("I see it. I will connect that recommendation to your care plan.");
+          markPlanTask(2);
+        });
+      });
+
+      bookSlotButton.addEventListener("click", () => {
+        appointmentStatus.textContent = "Today 4:30 PM";
+        appointmentHint.textContent = `${activeDoctorName} receives the profile and daily check-in history.`;
+        bookSlotButton.textContent = "Booked";
+        bookSlotButton.disabled = true;
+        doctorNextVisit.textContent = "Today";
+        doctorCareStatus.textContent = "Appointment booked; doctor has intake, profile, recommendations, and chat history.";
+        chatPageNextAction.textContent = "Appointment booked";
+        chatPageNextActionCopy.textContent = `${activeDoctorName} has the profile, triage score, daily logs, and chat history before the call.`;
+        appendChatMessage(`Appointment booked with ${activeDoctorName} today at 4:30 PM. Keep your phone nearby.`);
+        markPlanTask(1);
+      });
+
+      shareProfileButton.addEventListener("click", () => {
+        shareProfileButton.textContent = "Shared";
+        shareProfileButton.disabled = true;
+        appendChatMessage("Your medical profile has been shared with the doctor and outreach coordinator.", "doctor");
+      });
+
+      emergencyButton.addEventListener("click", () => {
+        document.querySelector("#location").value = "remote";
+        document.querySelector("#mainConcern").value = "breathing";
+        document.querySelector("#duration").value = "7";
+        document.querySelector("#temperature").value = "39.5";
+        document.querySelectorAll('input[name="risk"]').forEach((input) => {
+          input.checked = input.value === "chest" || input.value === "fainting";
+        });
+        calculateScore();
+        appointmentStatus.textContent = "Escalating now";
+        appointmentHint.textContent = "Doctor and rural outreach coordinator are being routed immediately.";
+        outreachAppointmentStatus.textContent = "Emergency transport route assigned; call patient and clinic now.";
+        chatPageNextAction.textContent = "Emergency escalation";
+        chatPageNextActionCopy.textContent = "Doctor and outreach coordinator are being routed immediately from this case.";
+        appendChatMessage("Emergency escalation started. Stay seated, keep the phone open, and wait for the care team.");
+      });
+
+      planChecks.forEach((input) => {
+        input.addEventListener("change", updatePlanProgress);
+      });
+
+      checkinForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const temp = checkTemp.value;
+        const mood = checkMood.value;
+        const note = checkNote.value.trim() || "No extra note";
+        latestVital.textContent = `${temp} C logged`;
+
+        const item = document.createElement("div");
+        item.className = "timeline-item";
+        const title = document.createElement("strong");
+        title.textContent = "Now ";
+        const vital = document.createElement("span");
+        vital.textContent = `${temp} C`;
+        title.append(vital);
+        const body = document.createElement("span");
+        body.textContent = `${mood}. ${note}`;
+        item.append(title, body);
+        timeline.prepend(item);
+
+        appendChatMessage(`Daily check-in: ${temp} C, ${mood}. ${note}`, "patient", "now");
+        doctorCheckinSummary.textContent = `Latest daily log: ${temp} C, ${mood}. ${note}`;
+        chatPageSummary.textContent = `${profileConcern.textContent}, ${profileAccess.textContent.toLowerCase()}, latest vital: ${latestVital.textContent}.`;
+        markPlanTask(2);
+      });
+
+      acceptCaseButton.addEventListener("click", () => {
+        acceptCaseButton.textContent = "Accepted";
+        acceptCaseButton.disabled = true;
+        doctorCareStatus.textContent = "Doctor accepted the case; patient can book, chat, and receive recommendations.";
+        appointmentHint.textContent = "Doctor accepted the case. Book the best slot when ready.";
+      });
+
+      doctorChatButton.addEventListener("click", () => {
+        openDoctorSideChat();
+      });
+
+      myPatientChatButton.addEventListener("click", () => {
+        openDoctorSideChat();
+      });
+
+      publishRecommendationButton.addEventListener("click", () => {
+        publishRecommendationButton.textContent = "Published";
+        publishRecommendationButton.disabled = true;
+        appendChatMessage("I published a new recommendation to your home feed based on today's symptoms.");
+        savedAdviceCount += 1;
+        savedCount.textContent = savedAdviceCount;
+      });
+
+      requestVitalsButton.addEventListener("click", () => {
+        appendChatMessage("Please send your temperature and symptoms again before the appointment.");
+      });
+
+      assignTransportButton.addEventListener("click", () => {
+        assignTransportButton.textContent = "Transport Assigned";
+        assignTransportButton.disabled = true;
+        outreachAppointmentStatus.textContent = "Transport assigned; coordinator confirms pickup and clinic route.";
+        markPlanTask(3);
+      });
+
+      callPatientButton.addEventListener("click", () => {
+        callPatientButton.textContent = "Call Logged";
+        callPatientButton.disabled = true;
+        outreachAppointmentStatus.textContent = "Patient call logged; phone access confirmed for doctor follow-up.";
+      });
+
+      confirmMedicineButton.addEventListener("click", () => {
+        confirmMedicineButton.textContent = "Confirmed";
+        confirmMedicineButton.disabled = true;
+        medicineAccessStatus.textContent = "Medicine access confirmed with local health worker.";
+      });
+
+      syncOfflineButton.addEventListener("click", () => {
+        syncOfflineButton.textContent = "Synced";
+        syncOfflineButton.disabled = true;
+        awarenessStatus.textContent = "Offline village list synced for awareness visits and follow-up reminders.";
+      });
+
+      matchedDoctorCard.addEventListener("click", (event) => {
+        if (event.target.closest("button")) return;
+        showDoctorProfile();
+      });
+
+      matchedDoctorCard.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          showDoctorProfile();
+        }
+      });
+
+      viewDoctorProfileButton.addEventListener("click", showDoctorProfile);
+
+      backToPatientButton.addEventListener("click", () => {
+        showMode("patient");
+      });
+
+      profileStartChatButton.addEventListener("click", () => {
+        showMode("patient");
+        openDoctorChatFromIntake();
+      });
+
+      profileBookButton.addEventListener("click", () => {
+        showMode("patient");
+        bookSlotButton.click();
+      });
+
+      demoButton.addEventListener("click", () => {
+        document.querySelector("#age").value = "62";
+        document.querySelector("#location").value = "remote";
+        document.querySelector("#mainConcern").value = "breathing";
+        document.querySelector("#duration").value = "7";
+        document.querySelector("#temperature").value = "39.4";
+        document.querySelectorAll('input[name="risk"]').forEach((input) => {
+          input.checked = input.value === "chest";
+        });
+        calculateScore();
+        document.querySelector("#patient-view").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      document.querySelectorAll(".mode-btn").forEach((button) => {
+        button.addEventListener("click", () => {
+          showMode(button.dataset.mode);
+        });
+      });
+
+      const canvas = document.querySelector("#networkCanvas");
+      const ctx = canvas.getContext("2d");
+      const nodes = Array.from({ length: 26 }, (_, index) => ({
+        x: (index * 97) % 500,
+        y: (index * 53) % 360,
+        vx: (index % 2 ? 0.18 : -0.14),
+        vy: (index % 3 ? 0.12 : -0.1),
+        r: 2 + (index % 4),
+      }));
+
+      function sizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * window.devicePixelRatio;
+        canvas.height = rect.height * window.devicePixelRatio;
+        ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      }
+
+      function drawNetwork() {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "rgba(11, 113, 89, 0.26)";
+        ctx.fillRect(0, 0, width, height);
+
+        nodes.forEach((node) => {
+          node.x += node.vx;
+          node.y += node.vy;
+          if (node.x < 0 || node.x > width) node.vx *= -1;
+          if (node.y < 0 || node.y > height) node.vy *= -1;
+        });
+
+        for (let i = 0; i < nodes.length; i += 1) {
+          for (let j = i + 1; j < nodes.length; j += 1) {
+            const a = nodes[i];
+            const b = nodes[j];
+            const distance = Math.hypot(a.x - b.x, a.y - b.y);
+            if (distance < 135) {
+              ctx.strokeStyle = `rgba(213, 245, 238, ${1 - distance / 135})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        nodes.forEach((node, index) => {
+          ctx.fillStyle = index % 5 === 0 ? "#f2b84b" : "#d8f7ee";
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        requestAnimationFrame(drawNetwork);
+      }
+
+      sizeCanvas();
+      calculateScore();
+      updatePlanProgress();
+      drawNetwork();
+      window.addEventListener("resize", sizeCanvas);
+    </script>
+  </body>
+</html>
